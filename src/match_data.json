@@ -1,0 +1,31 @@
+{
+  "date": "",
+  "score": {
+    "nous": 0,
+    "adversaire": 0
+  },
+  "formation": "4-3-3",
+  "titulaires": [
+    { "num": 1,  "nom": "", "poste": "GK"  },
+    { "num": 2,  "nom": "", "poste": "DD"  },
+    { "num": 3,  "nom": "", "poste": "DCd" },
+    { "num": 4,  "nom": "", "poste": "DCg" },
+    { "num": 5,  "nom": "", "poste": "DG"  },
+    { "num": 6,  "nom": "", "poste": "MD"  },
+    { "num": 7,  "nom": "", "poste": "MC"  },
+    { "num": 8,  "nom": "", "poste": "MG"  },
+    { "num": 9,  "nom": "", "poste": "ATD" },
+    { "num": 10, "nom": "", "poste": "AC"  },
+    { "num": 11, "nom": "", "poste": "ATG" }
+  ],
+  "remplacantes": [
+    { "num": 12, "nom": "" },
+    { "num": 13, "nom": "" },
+    { "num": 14, "nom": "" },
+    { "num": 15, "nom": "" },
+    { "num": 16, "nom": "" },
+    { "num": 17, "nom": "" },
+    { "num": 18, "nom": "" }
+  ],
+  "evenements": []
+}

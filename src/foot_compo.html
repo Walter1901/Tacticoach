@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>⚽ TactiCoach</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;700&display=swap');
+
+        :root {
+            --green: #1a5c2a;
+            --green-light: #2d8b47;
+            --green-bright: #4ade80;
+            --grass: #22c55e;
+            --line: rgba(255,255,255,0.7);
+            --bg: #0d1117;
+            --card: #161b22;
+            --card2: #1f2937;
+            --text: #f0fdf4;
+            --muted: #6b7280;
+            --accent: #facc15;
+            --red: #ef4444;
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* HEADER */
+        header {
+            background: linear-gradient(135deg, #0d1117 0%, #1a2e1a 100%);
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(74,222,128,0.15);
+            position: sticky; top:0; z-index:100;
+        }
+        .logo { font-family:'Bebas Neue'; font-size:28px; color:var(--green-bright); letter-spacing:2px; }
+        .logo span { color:var(--accent); }
+        .tab-bar {
+            display:flex; gap:4px;
+            background:rgba(255,255,255,0.05);
+            border-radius:12px; padding:4px;
+        }
+        .tab-btn {
+            background:none; border:none; color:var(--muted);
+            font-family:'DM Sans'; font-size:13px; font-weight:500;
+            padding:6px 14px; border-radius:8px; cursor:pointer;
+            transition:all .2s;
+        }
+        .tab-btn.active { background:var(--green-light); color:white; }
+
+        /* SCREENS */
+        .screen { display:none; padding:16px; }
+        .screen.active { display:block; }
+
+        /* FORMATION SECTION */
+        .section-title {
+            font-family:'Bebas Neue'; font-size:22px; letter-spacing:1.5px;
+            color:var(--green-bright); margin-bottom:12px;
+        }
+        .formation-select-row {
+            display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;
+        }
+        .form-chip {
+            background:var(--card2); border:1.5px solid rgba(255,255,255,0.1);
+            color:var(--text); padding:7px 14px; border-radius:20px;
+            font-size:13px; font-weight:600; cursor:pointer; transition:all .2s;
+        }
+        .form-chip.active {
+            background:var(--green-light); border-color:var(--green-bright);
+            color:white; box-shadow:0 0 12px rgba(74,222,128,0.3);
+        }
+
+        /* TERRAIN */
+        .field-wrap {
+            width:100%; max-width:400px; margin:0 auto;
+            position:relative;
+        }
+        .field-svg-container {
+            width:100%; aspect-ratio: 0.65;
+            position:relative;
+        }
+        .field-bg {
+            width:100%; height:100%;
+            background: linear-gradient(180deg,
+            #166534 0%, #15803d 8%, #166534 16%, #15803d 24%,
+            #166534 32%, #15803d 40%, #166534 48%, #15803d 56%,
+            #166534 64%, #15803d 72%, #166534 80%, #15803d 88%, #166534 96%);
+            border-radius:8px;
+            border:2px solid rgba(255,255,255,0.2);
+            position:relative; overflow:hidden;
+        }
+        .field-svg {
+            position:absolute; top:0; left:0; width:100%; height:100%;
+            pointer-events:none;
+        }
+
+        /* PLAYER DOTS */
+        .player-dot {
+            position:absolute; transform:translate(-50%,-50%);
+            display:flex; flex-direction:column; align-items:center;
+            cursor:pointer; z-index:10;
+        }
+        .dot-circle {
+            width:40px; height:40px; border-radius:50%;
+            background:var(--green-light);
+            border:2.5px solid white;
+            display:flex; align-items:center; justify-content:center;
+            font-size:10px; font-weight:700; color:white;
+            text-align:center; line-height:1.1;
+            box-shadow:0 2px 10px rgba(0,0,0,0.5);
+            transition:all .2s; position:relative;
+            overflow:hidden;
+        }
+        .dot-circle.gk { background:#b45309; border-color:var(--accent); }
+        .dot-circle:active { transform:scale(0.92); }
+        .dot-label {
+            margin-top:3px;
+            background:rgba(0,0,0,0.75);
+            padding:2px 6px; border-radius:10px;
+            font-size:9px; font-weight:600; color:white;
+            white-space:nowrap; max-width:60px;
+            overflow:hidden; text-overflow:ellipsis;
+            text-align:center;
+        }
+        .dot-num {
+            position:absolute; top:1px; right:3px;
+            font-size:8px; color:rgba(255,255,255,0.6);
+        }
+
+        /* PLAYER LIST */
+        .player-grid {
+            display:grid; grid-template-columns:1fr 1fr;
+            gap:8px; margin-top:8px;
+        }
+        .player-card {
+            background:var(--card); border:1px solid rgba(255,255,255,0.08);
+            border-radius:12px; padding:10px 12px;
+            display:flex; align-items:center; gap:10px;
+        }
+        .player-num {
+            width:28px; height:28px; border-radius:50%;
+            background:var(--green-light); color:white;
+            font-size:12px; font-weight:700;
+            display:flex; align-items:center; justify-content:center;
+            flex-shrink:0;
+        }
+        .player-num.gk { background:#b45309; }
+        .player-info { flex:1; min-width:0; }
+        .player-pos { font-size:9px; color:var(--green-bright); font-weight:600; text-transform:uppercase; }
+        .player-input {
+            width:100%; background:none; border:none; border-bottom:1px solid rgba(255,255,255,0.15);
+            color:var(--text); font-family:'DM Sans'; font-size:13px;
+            padding:2px 0; outline:none;
+        }
+        .player-input::placeholder { color:var(--muted); }
+
+        /* TACTICS / AI */
+        .situation-grid {
+            display:grid; grid-template-columns:1fr 1fr;
+            gap:8px; margin-bottom:16px;
+        }
+        .sit-card {
+            background:var(--card2); border:1.5px solid rgba(255,255,255,0.08);
+            border-radius:14px; padding:12px;
+            cursor:pointer; transition:all .2s;
+            text-align:center;
+        }
+        .sit-card:active { transform:scale(0.96); }
+        .sit-card.selected { border-color:var(--green-bright); background:rgba(74,222,128,0.08); }
+        .sit-icon { font-size:26px; margin-bottom:4px; }
+        .sit-name { font-size:11px; font-weight:600; color:var(--text); }
+        .sit-sub { font-size:10px; color:var(--muted); margin-top:2px; }
+
+        /* API KEY ROW */
+        .api-key-row {
+            display:flex; gap:8px; align-items:center; margin-bottom:16px;
+        }
+        .api-key-input {
+            flex:1; background:var(--card); border:1px solid rgba(255,255,255,0.15);
+            border-radius:10px; padding:10px 12px; color:var(--text);
+            font-size:13px; font-family:'DM Sans'; outline:none;
+        }
+        .api-key-btn {
+            background:var(--card2); border:1px solid rgba(255,255,255,0.1);
+            color:var(--text); border-radius:10px; padding:10px 14px;
+            font-size:13px; cursor:pointer; white-space:nowrap; font-family:'DM Sans';
+        }
+        .api-key-btn.saved { background:rgba(74,222,128,0.15); color:var(--green-bright); border-color:var(--green-bright); }
+
+        .ask-btn {
+            width:100%; padding:14px;
+            background:linear-gradient(135deg, var(--green-light), #166534);
+            border:none; border-radius:14px; color:white;
+            font-family:'Bebas Neue'; font-size:20px; letter-spacing:1.5px;
+            cursor:pointer; margin-bottom:16px;
+            box-shadow:0 4px 20px rgba(34,197,94,0.3);
+            transition:all .2s;
+        }
+        .ask-btn:active { transform:scale(0.98); }
+        .ask-btn:disabled { opacity:0.5; }
+
+        /* ADVICE BOX */
+        .advice-box {
+            background:var(--card); border:1px solid rgba(74,222,128,0.2);
+            border-radius:16px; padding:16px;
+            display:none; margin-bottom:12px;
+        }
+        .advice-box.show { display:block; }
+        .advice-header {
+            display:flex; align-items:center; gap:8px;
+            margin-bottom:10px;
+        }
+        .advice-icon { font-size:20px; }
+        .advice-title { font-family:'Bebas Neue'; font-size:18px; color:var(--green-bright); letter-spacing:1px; }
+        .advice-text {
+            font-size:13px; line-height:1.7; color:#d1fae5;
+            white-space:pre-line;
+        }
+        .loading-dots {
+            display:none; text-align:center; padding:20px;
+            color:var(--green-bright); font-size:14px;
+        }
+        .loading-dots.show { display:block; }
+        @keyframes pulse { 0%,100%{opacity:0.4} 50%{opacity:1} }
+        .loading-dots span { animation:pulse 1.2s infinite; }
+        .loading-dots span:nth-child(2) { animation-delay:.2s; }
+        .loading-dots span:nth-child(3) { animation-delay:.4s; }
+
+        /* SCORE BAR */
+        .score-bar {
+            background:var(--card); border:1px solid rgba(255,255,255,0.1);
+            border-radius:14px; padding:12px 16px; margin-bottom:16px;
+            display:flex; align-items:center; gap:12px;
+        }
+        .team-score { flex:1; text-align:center; }
+        .team-name { font-size:11px; color:var(--muted); }
+        .score-num { font-family:'Bebas Neue'; font-size:36px; line-height:1; color:white; }
+        .score-sep { font-family:'Bebas Neue'; font-size:28px; color:var(--muted); }
+        .score-btns { display:flex; gap:6px; flex-direction:column; }
+        .score-btn {
+            background:var(--card2); border:1px solid rgba(255,255,255,0.1);
+            color:white; border-radius:8px; width:36px; height:28px;
+            font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center;
+        }
+        .score-btn.plus { background:rgba(74,222,128,0.15); color:var(--green-bright); }
+        .score-btn.minus { background:rgba(239,68,68,0.15); color:var(--red); }
+
+        .time-bar {
+            display:flex; align-items:center; gap:10px; margin-bottom:16px;
+        }
+        .time-display {
+            font-family:'Bebas Neue'; font-size:32px; color:var(--accent);
+            background:var(--card); padding:6px 16px; border-radius:10px;
+            border:1px solid rgba(250,204,21,0.2);
+        }
+        .time-ctrl { display:flex; gap:6px; }
+        .time-btn {
+            background:var(--card2); border:1px solid rgba(255,255,255,0.1);
+            color:white; border-radius:8px; padding:8px 14px;
+            font-size:13px; font-weight:600; cursor:pointer;
+        }
+        .time-btn.run { background:rgba(74,222,128,0.15); color:var(--green-bright); }
+        .time-btn.stop { background:rgba(239,68,68,0.15); color:var(--red); }
+
+        .half-tag {
+            background:var(--card2); border:1px solid rgba(255,255,255,0.1);
+            border-radius:8px; padding:6px 12px;
+            font-size:12px; font-weight:600; color:var(--muted);
+        }
+        .team-name-edit {
+            background:none; border:none; border-bottom:1px solid rgba(255,255,255,0.15);
+            color:var(--muted); font-family:'DM Sans'; font-size:11px;
+            text-align:center; width:80px; outline:none; cursor:text;
+        }
+        .api-toggle-row { display:flex; gap:6px; margin-bottom:12px; }
+        .api-toggle-btn {
+            flex:1; background:var(--card2); border:1px solid rgba(255,255,255,0.1);
+            color:var(--muted); border-radius:10px; padding:8px;
+            font-size:13px; font-weight:600; cursor:pointer; transition:all .2s;
+            font-family:'DM Sans';
+        }
+        .api-toggle-btn.active { background:var(--green-light); color:white; border-color:var(--green-bright); }
+
+        /* QUICK ACTIONS */
+        .quick-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+        .quick-chip {
+            background:var(--card2); border:1px solid rgba(255,255,255,0.1);
+            color:var(--text); padding:8px 12px; border-radius:10px;
+            font-size:12px; font-weight:500; cursor:pointer;
+            display:flex; align-items:center; gap:5px;
+            transition:all .15s;
+        }
+        .quick-chip:active { background:var(--green-light); }
+
+        /* NOTES */
+        .notes-area {
+            width:100%; background:var(--card); border:1px solid rgba(255,255,255,0.1);
+            border-radius:12px; padding:12px; color:var(--text);
+            font-family:'DM Sans'; font-size:13px; min-height:100px;
+            resize:vertical; outline:none; line-height:1.6;
+        }
+
+        /* MODAL */
+        .modal-overlay {
+            position:fixed; inset:0; background:rgba(0,0,0,0.8);
+            z-index:200; display:flex; align-items:flex-end;
+            opacity:0; pointer-events:none; transition:opacity .2s;
+        }
+        .modal-overlay.show { opacity:1; pointer-events:all; }
+        .modal {
+            background:var(--card); width:100%; border-radius:20px 20px 0 0;
+            padding:20px; max-height:80vh; overflow-y:auto;
+            transform:translateY(100%); transition:transform .3s;
+        }
+        .modal-overlay.show .modal { transform:translateY(0); }
+        .modal-title { font-family:'Bebas Neue'; font-size:22px; color:var(--green-bright); margin-bottom:16px; }
+        .modal-close {
+            float:right; background:var(--card2); border:none; color:var(--muted);
+            border-radius:8px; padding:4px 10px; font-size:20px; cursor:pointer;
+        }
+        .modal-label {
+            display:block; font-size:11px; color:var(--muted);
+            margin-bottom:6px; margin-top:14px; text-transform:uppercase; letter-spacing:0.5px;
+        }
+        .modal-label:first-of-type { margin-top:0; }
+        .modal-select {
+            width:100%; background:var(--card2); border:1px solid rgba(255,255,255,0.15);
+            border-radius:10px; padding:12px; color:white; font-size:15px;
+            font-family:'DM Sans'; outline:none; cursor:pointer;
+            appearance:none; -webkit-appearance:none;
+        }
+        .modal-select option { background:var(--card2); }
+        .modal-text-input {
+            width:100%; background:var(--card2); border:1px solid rgba(255,255,255,0.15);
+            border-radius:10px; padding:12px; color:white; font-size:15px;
+            font-family:'DM Sans'; outline:none;
+        }
+        .modal-text-input::placeholder { color:var(--muted); }
+        .modal-confirm-btn {
+            width:100%; background:var(--green-light); border:none; border-radius:12px;
+            padding:13px; color:white; font-family:'Bebas Neue'; font-size:18px;
+            letter-spacing:1px; cursor:pointer; margin-top:16px;
+        }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar { width:4px; }
+        ::-webkit-scrollbar-track { background:transparent; }
+        ::-webkit-scrollbar-thumb { background:var(--green); border-radius:4px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">Tacti<span>Coach</span></div>
+    <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchTab('compo')">⚽ Compo</button>
+        <button class="tab-btn" onclick="switchTab('match')">🕹 Match</button>
+        <button class="tab-btn" onclick="switchTab('tactics')">🧠 Tactiques</button>
+    </div>
+</header>
+
+<!-- SCREEN: COMPOSITION -->
+<div class="screen active" id="screen-compo">
+
+    <div class="section-title">Formation</div>
+    <div class="formation-select-row" id="formation-chips"></div>
+
+    <div class="field-wrap">
+        <div class="field-bg" id="field-bg" style="position:relative;">
+            <svg class="field-svg" viewBox="0 0 100 154" preserveAspectRatio="none">
+                <rect x="2" y="2" width="96" height="150" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="0.8"/>
+                <line x1="2" y1="77" x2="98" y2="77" stroke="rgba(255,255,255,0.5)" stroke-width="0.6"/>
+                <circle cx="50" cy="77" r="13" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="0.6"/>
+                <circle cx="50" cy="77" r="0.8" fill="rgba(255,255,255,0.6)"/>
+                <rect x="22" y="2" width="56" height="22" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="0.6"/>
+                <rect x="33" y="2" width="34" height="11" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="0.6"/>
+                <circle cx="50" cy="17" r="5.5" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="0.5" stroke-dasharray="2,1.5"/>
+                <rect x="22" y="130" width="56" height="22" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="0.6"/>
+                <rect x="33" y="141" width="34" height="11" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="0.6"/>
+                <circle cx="50" cy="137" r="5.5" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="0.5" stroke-dasharray="2,1.5"/>
+                <rect x="39" y="0" width="22" height="3" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="0.6"/>
+                <rect x="39" y="151" width="22" height="3" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="0.6"/>
+            </svg>
+            <div id="players-field"></div>
+        </div>
+    </div>
+
+    <div class="section-title" style="margin-top:20px;">Joueuses</div>
+    <div class="player-grid" id="player-list"></div>
+</div>
+
+<!-- SCREEN: MATCH -->
+<div class="screen" id="screen-match">
+
+    <div class="score-bar">
+        <div class="team-score">
+            <input class="team-name-edit" id="team-name-input" placeholder="Notre équipe" oninput="updateTeamName(this.value)">
+            <div class="score-num" id="score-us">0</div>
+        </div>
+        <div>
+            <div class="score-btns">
+                <button class="score-btn plus" onclick="addScore('us')">+</button>
+                <button class="score-btn minus" onclick="addScore('us',-1)">−</button>
+            </div>
+        </div>
+        <div class="score-sep">VS</div>
+        <div>
+            <div class="score-btns">
+                <button class="score-btn plus" onclick="addScore('them')">+</button>
+                <button class="score-btn minus" onclick="addScore('them',-1)">−</button>
+            </div>
+        </div>
+        <div class="team-score">
+            <input class="team-name-edit" id="adversaire-name-input" placeholder="Adversaire" oninput="updateAdversaireName(this.value)">
+            <div class="score-num" id="score-them">0</div>
+        </div>
+    </div>
+
+    <div class="time-bar">
+        <div class="time-display" id="timer-display">00:00</div>
+        <div class="time-ctrl">
+            <button class="time-btn run" id="timer-btn" onclick="toggleTimer()">▶ Démarrer</button>
+            <button class="time-btn" onclick="newMatch()" title="Nouveau match">↺ Nouveau</button>
+        </div>
+        <button class="half-tag" id="half-tag" onclick="toggleHalf()" style="cursor:pointer;">1ère Mi-temps</button>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
+        <button class="time-btn" onclick="exportMatchJSON()" style="font-size:11px;padding:6px 10px;">💾 Exporter JSON</button>
+    </div>
+
+    <div class="section-title">Actions rapides</div>
+    <div class="quick-row">
+        <div class="quick-chip" onclick="openGoalModal('nous')">⚽ But (Nous)</div>
+        <div class="quick-chip" onclick="addAdverseGoal()">⚠️ But adverse</div>
+        <div class="quick-chip" onclick="openCardModal()">🟨 Carton</div>
+        <div class="quick-chip" onclick="openSubModal()">🔄 Changement</div>
+        <div class="quick-chip" onclick="logEvent('🚑 Blessure')">🚑 Blessure</div>
+        <div class="quick-chip" onclick="logEvent('👟 Coup franc')">👟 Coup franc</div>
+        <div class="quick-chip" onclick="logEvent('🅿️ Penalty')">🅿️ Penalty</div>
+        <div class="quick-chip" onclick="logEvent('🏁 Corner')">🏁 Corner</div>
+    </div>
+
+    <div class="section-title">Journal du match</div>
+    <div id="event-log" style="display:flex;flex-direction:column;gap:6px;"></div>
+</div>
+
+<!-- SCREEN: TACTICS -->
+<div class="screen" id="screen-tactics">
+
+    <div class="section-title">API Tactiques</div>
+    <div class="api-toggle-row">
+        <button class="api-toggle-btn active" id="btn-claude" onclick="switchApiChoice('claude')">🤖 Claude</button>
+        <button class="api-toggle-btn" id="btn-gemini" onclick="switchApiChoice('gemini')">✨ Gemini</button>
+    </div>
+    <div id="api-claude-section" class="api-key-row">
+        <input class="api-key-input" id="api-key-input" type="password"
+               placeholder="sk-ant-api03-..." autocomplete="off">
+        <button class="api-key-btn" id="api-key-save-btn" onclick="saveApiKey()">💾 Sauvegarder</button>
+    </div>
+    <div id="api-gemini-section" class="api-key-row" style="display:none">
+        <input class="api-key-input" id="gemini-key-input" type="password"
+               placeholder="AIzaSy..." autocomplete="off">
+        <button class="api-key-btn" id="gemini-key-save-btn" onclick="saveGeminiKey()">💾 Sauvegarder</button>
+    </div>
+
+    <div class="section-title">Situation de jeu</div>
+    <div class="situation-grid" id="situation-grid"></div>
+
+    <button class="ask-btn" id="ask-btn" onclick="askTactics()" disabled>
+        🧠 Obtenir des conseils tactiques
+    </button>
+
+    <div class="loading-dots" id="loading-dots">
+        <span>●</span><span>●</span><span>●</span> Analyse en cours...
+    </div>
+
+    <div class="advice-box" id="advice-box">
+        <div class="advice-header">
+            <div class="advice-icon">📋</div>
+            <div class="advice-title" id="advice-title">Conseil tactique</div>
+        </div>
+        <div class="advice-text" id="advice-text"></div>
+    </div>
+
+    <div class="section-title" style="margin-top:16px;">Notes coach</div>
+    <textarea class="notes-area" id="coach-notes" placeholder="Observations, instructions aux joueuses..." oninput="saveState()"></textarea>
+</div>
+
+<!-- MODAL: Modifier joueuse (compo) -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+    <div class="modal">
+        <button class="modal-close" onclick="closeModal()">✕</button>
+        <div class="modal-title" id="modal-title">Modifier la joueuse</div>
+        <label class="modal-label">Prénom / Nom</label>
+        <input id="modal-name" class="modal-text-input" type="text" placeholder="Nom de la joueuse">
+        <button class="modal-confirm-btn" onclick="saveModal()">✓ Confirmer</button>
+    </div>
+</div>
+
+<!-- MODAL: But marqué -->
+<div class="modal-overlay" id="modal-goal" onclick="closeGoalModal(event)">
+    <div class="modal">
+        <button class="modal-close" onclick="closeGoalModal()">✕</button>
+        <div class="modal-title">⚽ But marqué !</div>
+        <label class="modal-label">Joueuse buteuse</label>
+        <select class="modal-select" id="goal-scorer-select"></select>
+        <button class="modal-confirm-btn" onclick="confirmGoal()">✓ Confirmer le but</button>
+    </div>
+</div>
+
+<!-- MODAL: Changement -->
+<div class="modal-overlay" id="modal-sub" onclick="closeSubModal(event)">
+    <div class="modal">
+        <button class="modal-close" onclick="closeSubModal()">✕</button>
+        <div class="modal-title">🔄 Changement</div>
+        <label class="modal-label">↓ Joueuse qui sort</label>
+        <select class="modal-select" id="sub-out-select"></select>
+        <label class="modal-label">↑ Joueuse qui rentre</label>
+        <select class="modal-select" id="sub-in-select"></select>
+        <input class="modal-text-input" id="sub-in-input" type="text" placeholder="Ou saisir un nom..." style="margin-top:8px;">
+        <button class="modal-confirm-btn" onclick="confirmSub()">✓ Confirmer le changement</button>
+    </div>
+</div>
+
+<!-- MODAL: Carton -->
+<div class="modal-overlay" id="modal-card" onclick="closeCardModal(event)">
+    <div class="modal">
+        <button class="modal-close" onclick="closeCardModal()">✕</button>
+        <div class="modal-title">🟨 Carton</div>
+        <label class="modal-label">Joueuse concernée</label>
+        <select class="modal-select" id="card-player-select"></select>
+        <label class="modal-label">Type de carton</label>
+        <select class="modal-select" id="card-type-select">
+            <option value="🟨 Carton jaune">🟨 Carton jaune</option>
+            <option value="🟥 Carton rouge">🟥 Carton rouge</option>
+        </select>
+        <button class="modal-confirm-btn" onclick="confirmCard()">✓ Confirmer</button>
+    </div>
+</div>
+
+<script>
+    // ===== DATA =====
+    const FORMATIONS = {
+        '4-3-3': {
+            positions: [
+                {pos:'GK', x:50, y:90},
+                {pos:'DD', x:80, y:74},{pos:'DCd', x:63, y:78},{pos:'DCg', x:37, y:78},{pos:'DG', x:20, y:74},
+                {pos:'MD', x:72, y:58},{pos:'MC', x:50, y:54},{pos:'MG', x:28, y:58},
+                {pos:'ATD', x:72, y:35},{pos:'AC', x:50, y:28},{pos:'ATG', x:28, y:35}
+            ]
+        },
+        '4-4-2': {
+            positions: [
+                {pos:'GK', x:50, y:90},
+                {pos:'DD', x:80, y:74},{pos:'DCd', x:63, y:78},{pos:'DCg', x:37, y:78},{pos:'DG', x:20, y:74},
+                {pos:'MD', x:78, y:56},{pos:'MCd', x:60, y:60},{pos:'MCg', x:40, y:60},{pos:'MG', x:22, y:56},
+                {pos:'ATD', x:63, y:30},{pos:'ATG', x:37, y:30}
+            ]
+        },
+        '4-2-3-1': {
+            positions: [
+                {pos:'GK', x:50, y:90},
+                {pos:'DD', x:80, y:74},{pos:'DCd', x:63, y:78},{pos:'DCg', x:37, y:78},{pos:'DG', x:20, y:74},
+                {pos:'MDd', x:63, y:62},{pos:'MDg', x:37, y:62},
+                {pos:'ATD', x:76, y:44},{pos:'MO', x:50, y:41},{pos:'ATG', x:24, y:44},
+                {pos:'AV', x:50, y:26}
+            ]
+        },
+        '3-5-2': {
+            positions: [
+                {pos:'GK', x:50, y:90},
+                {pos:'DCd', x:70, y:78},{pos:'DC', x:50, y:80},{pos:'DCg', x:30, y:78},
+                {pos:'PD', x:82, y:60},{pos:'MCd', x:65, y:58},{pos:'MC', x:50, y:56},{pos:'MCg', x:35, y:58},{pos:'PG', x:18, y:60},
+                {pos:'ATD', x:63, y:30},{pos:'ATG', x:37, y:30}
+            ]
+        },
+        '5-3-2': {
+            positions: [
+                {pos:'GK', x:50, y:90},
+                {pos:'LD', x:85, y:70},{pos:'DCd', x:70, y:78},{pos:'DC', x:50, y:80},{pos:'DCg', x:30, y:78},{pos:'LG', x:15, y:70},
+                {pos:'MD', x:68, y:56},{pos:'MC', x:50, y:54},{pos:'MG', x:32, y:56},
+                {pos:'ATD', x:63, y:32},{pos:'ATG', x:37, y:32}
+            ]
+        },
+        '4-1-4-1': {
+            positions: [
+                {pos:'GK', x:50, y:90},
+                {pos:'DD', x:80, y:74},{pos:'DCd', x:63, y:78},{pos:'DCg', x:37, y:78},{pos:'DG', x:20, y:74},
+                {pos:'PVT', x:50, y:65},
+                {pos:'MD', x:78, y:52},{pos:'MCd', x:60, y:54},{pos:'MCg', x:40, y:54},{pos:'MG', x:22, y:52},
+                {pos:'AV', x:50, y:26}
+            ]
+        },
+        '3-4-3': {
+            positions: [
+                {pos:'GK', x:50, y:90},
+                {pos:'DCd', x:70, y:78},{pos:'DC', x:50, y:80},{pos:'DCg', x:30, y:78},
+                {pos:'MD', x:80, y:60},{pos:'MCd', x:62, y:58},{pos:'MCg', x:38, y:58},{pos:'MG', x:20, y:60},
+                {pos:'ATD', x:72, y:32},{pos:'AC', x:50, y:26},{pos:'ATG', x:28, y:32}
+            ]
+        }
+    };
+
+    const SITUATIONS = [
+        {id:'menons',icon:'🔥',name:'On mène',sub:'Gérer le score'},
+        {id:'perdons',icon:'⚡',name:'On perd',sub:'Revenir au score'},
+        {id:'egal',icon:'⚖️',name:'Égalité',sub:'Chercher le but'},
+        {id:'pression',icon:'🛡',name:'Sous pression',sub:'Défendre'},
+        {id:'corner',icon:'🏁',name:'Corner',sub:'Phase arrêtée'},
+        {id:'penalty',icon:'🅿️',name:'Penalty',sub:'Pour/Contre'},
+        {id:'mt',icon:'⏱',name:'Mi-temps',sub:'Ajustements'},
+        {id:'fin',icon:'🎯',name:'Fin de match',sub:'Dernières minutes'},
+    ];
+
+    // ===== STATE =====
+    let players = Array.from({length:18},(_,i)=>({num:i+1,name:'',pos:''}));
+    let currentFormation = '4-3-3';
+    let selectedSituation = null;
+    let scoreUs = 0, scoreThem = 0;
+    let timerSeconds = 0, timerRunning = false, timerInterval = null;
+    let currentHalf = 1;
+    let editingPlayer = null;
+    let events = []; // {time, text}
+    let pendingGoalTeam = null;
+    let teamName = '';
+    let adversaireName = '';
+    let apiChoice = 'claude'; // 'claude' or 'gemini'
+
+    // ===== LOCALSTORAGE =====
+    function saveState(){
+        const state = {
+            players,
+            currentFormation,
+            scoreUs,
+            scoreThem,
+            currentHalf,
+            timerSeconds,
+            events,
+            teamName,
+            adversaireName,
+            apiChoice,
+            notes: document.getElementById('coach-notes').value
+        };
+        try { localStorage.setItem('tacticoach_state', JSON.stringify(state)); } catch(e){}
+    }
+
+    function loadState(){
+        try {
+            const raw = localStorage.getItem('tacticoach_state');
+            if(!raw) return;
+            const s = JSON.parse(raw);
+            if(s.players) {
+                players = s.players;
+                while(players.length < 18){
+                    const idx = players.length;
+                    players.push({num: idx+1, name:'', pos:''});
+                }
+            }
+            if(s.currentFormation) currentFormation = s.currentFormation;
+            if(typeof s.scoreUs === 'number') scoreUs = s.scoreUs;
+            if(typeof s.scoreThem === 'number') scoreThem = s.scoreThem;
+            if(typeof s.currentHalf === 'number') currentHalf = s.currentHalf;
+            if(typeof s.timerSeconds === 'number') timerSeconds = s.timerSeconds;
+            if(Array.isArray(s.events)) events = s.events;
+            if(s.teamName !== undefined) teamName = s.teamName;
+            if(s.adversaireName !== undefined) adversaireName = s.adversaireName;
+            if(s.apiChoice) apiChoice = s.apiChoice;
+            if(s.notes !== undefined) document.getElementById('coach-notes').value = s.notes;
+        } catch(e){}
+    }
+
+    function loadApiKeys(){
+        try {
+            const key = localStorage.getItem('tacticoach_apikey');
+            if(key){
+                document.getElementById('api-key-input').value = key;
+                document.getElementById('api-key-save-btn').textContent = '✓ Sauvegardée';
+                document.getElementById('api-key-save-btn').classList.add('saved');
+            }
+            const gkey = localStorage.getItem('tacticoach_geminikey');
+            if(gkey){
+                document.getElementById('gemini-key-input').value = gkey;
+                document.getElementById('gemini-key-save-btn').textContent = '✓ Sauvegardée';
+                document.getElementById('gemini-key-save-btn').classList.add('saved');
+            }
+        } catch(e){}
+    }
+
+    function saveApiKey(){
+        const key = document.getElementById('api-key-input').value.trim();
+        if(!key) return;
+        try { localStorage.setItem('tacticoach_apikey', key); } catch(e){}
+        const btn = document.getElementById('api-key-save-btn');
+        btn.textContent = '✓ Sauvegardée';
+        btn.classList.add('saved');
+    }
+
+    function saveGeminiKey(){
+        const key = document.getElementById('gemini-key-input').value.trim();
+        if(!key) return;
+        try { localStorage.setItem('tacticoach_geminikey', key); } catch(e){}
+        const btn = document.getElementById('gemini-key-save-btn');
+        btn.textContent = '✓ Sauvegardée';
+        btn.classList.add('saved');
+    }
+
+    function getApiKey(){
+        try { return localStorage.getItem('tacticoach_apikey') || ''; } catch(e){ return ''; }
+    }
+
+    function getGeminiKey(){
+        try { return localStorage.getItem('tacticoach_geminikey') || ''; } catch(e){ return ''; }
+    }
+
+    function switchApiChoice(choice){
+        apiChoice = choice;
+        document.getElementById('btn-claude').classList.toggle('active', choice==='claude');
+        document.getElementById('btn-gemini').classList.toggle('active', choice==='gemini');
+        document.getElementById('api-claude-section').style.display = choice==='claude' ? '' : 'none';
+        document.getElementById('api-gemini-section').style.display = choice==='gemini' ? '' : 'none';
+        saveState();
+    }
+
+    function updateTeamName(v){
+        teamName = v;
+        saveState();
+    }
+
+    function updateAdversaireName(v){
+        adversaireName = v;
+        saveState();
+    }
+
+    // ===== INIT =====
+    function init(){
+        loadState();
+
+        // Formation chips
+        const fc = document.getElementById('formation-chips');
+        Object.keys(FORMATIONS).forEach(f=>{
+            const b = document.createElement('button');
+            b.className='form-chip'+(f===currentFormation?' active':'');
+            b.textContent=f;
+            b.onclick=()=>setFormation(f);
+            fc.appendChild(b);
+        });
+
+        // Situation grid
+        const sg = document.getElementById('situation-grid');
+        SITUATIONS.forEach(s=>{
+            const d=document.createElement('div');
+            d.className='sit-card'; d.dataset.id=s.id;
+            d.innerHTML=`<div class="sit-icon">${s.icon}</div><div class="sit-name">${s.name}</div><div class="sit-sub">${s.sub}</div>`;
+            d.onclick=()=>selectSituation(s.id,d);
+            sg.appendChild(d);
+        });
+
+        // Score display
+        document.getElementById('score-us').textContent = scoreUs;
+        document.getElementById('score-them').textContent = scoreThem;
+
+        // Timer display
+        updateTimerDisplay();
+        document.getElementById('half-tag').textContent = currentHalf===1?'1ère Mi-temps':'2ème Mi-temps';
+
+        // Render events
+        events.forEach(ev => renderEvent(ev.time, ev.text));
+
+        // Team names
+        document.getElementById('team-name-input').value = teamName;
+        document.getElementById('adversaire-name-input').value = adversaireName;
+
+        // API choice
+        switchApiChoice(apiChoice);
+
+        loadApiKeys();
+        renderField();
+        renderPlayerList();
+    }
+
+    function setFormation(f){
+        currentFormation=f;
+        document.querySelectorAll('.form-chip').forEach(c=>c.classList.toggle('active',c.textContent===f));
+        renderField();
+        renderPlayerList();
+        saveState();
+    }
+
+    // ===== FIELD =====
+    function renderField(){
+        const container = document.getElementById('players-field');
+        container.innerHTML='';
+        const pos = FORMATIONS[currentFormation].positions;
+        pos.forEach((p,i)=>{
+            const player=players[i];
+            player.pos=p.pos;
+            const div=document.createElement('div');
+            div.className='player-dot';
+            div.style.left=p.x+'%';
+            div.style.top=p.y+'%';
+            const initials = player.name ? player.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,3) : (i===0?'GK':p.pos);
+            div.innerHTML=`
+      <div class="dot-circle${i===0?' gk':''}">
+        <span class="dot-num">${player.num}</span>
+        <span style="font-size:9px;font-weight:700">${initials}</span>
+      </div>
+      <div class="dot-label">${player.name||p.pos}</div>
+    `;
+            div.onclick=()=>openModal(i);
+            container.appendChild(div);
+        });
+    }
+
+    // ===== PLAYER LIST =====
+    function renderPlayerList(){
+        const list=document.getElementById('player-list');
+        list.innerHTML='';
+        const pos=FORMATIONS[currentFormation].positions;
+
+        const titleDiv=document.createElement('div');
+        titleDiv.style.cssText='grid-column:1/-1;font-family:"Bebas Neue";font-size:16px;color:var(--green-bright);margin-top:4px;margin-bottom:2px;letter-spacing:1px;';
+        titleDiv.textContent='Titulaires';
+        list.appendChild(titleDiv);
+
+        players.slice(0,11).forEach((p,i)=>{
+            const posInfo=pos[i]||{pos:'?'};
+            const d=document.createElement('div');
+            d.className='player-card';
+            d.innerHTML=`
+      <div class="player-num${i===0?' gk':''}">${p.num}</div>
+      <div class="player-info">
+        <div class="player-pos">${posInfo.pos}</div>
+        <input class="player-input" type="text" placeholder="Nom de la joueuse"
+          value="${p.name}" oninput="updateName(${i},this.value)" maxlength="20">
+      </div>
+    `;
+            list.appendChild(d);
+        });
+
+        const subTitleDiv=document.createElement('div');
+        subTitleDiv.style.cssText='grid-column:1/-1;font-family:"Bebas Neue";font-size:16px;color:var(--accent);margin-top:12px;margin-bottom:2px;letter-spacing:1px;';
+        subTitleDiv.textContent='Remplaçantes';
+        list.appendChild(subTitleDiv);
+
+        players.slice(11).forEach((p,i)=>{
+            const idx=i+11;
+            const d=document.createElement('div');
+            d.className='player-card';
+            d.style.opacity='0.85';
+            d.innerHTML=`
+      <div class="player-num" style="background:var(--muted)">${p.num}</div>
+      <div class="player-info">
+        <div class="player-pos" style="color:var(--accent)">REM</div>
+        <input class="player-input" type="text" placeholder="Nom de la remplaçante"
+          value="${p.name}" oninput="updateName(${idx},this.value)" maxlength="20">
+      </div>
+    `;
+            list.appendChild(d);
+        });
+    }
+
+    function updateName(i,v){
+        players[i].name=v;
+        renderField();
+        saveState();
+    }
+
+    // ===== MODAL: EDIT PLAYER =====
+    function openModal(i){
+        editingPlayer=i;
+        const pos=FORMATIONS[currentFormation].positions[i];
+        document.getElementById('modal-title').textContent=`#${players[i].num} — ${pos.pos}`;
+        document.getElementById('modal-name').value=players[i].name;
+        document.getElementById('modal-overlay').classList.add('show');
+        setTimeout(()=>document.getElementById('modal-name').focus(),300);
+    }
+    function closeModal(e){
+        if(!e||e.target===document.getElementById('modal-overlay'))
+            document.getElementById('modal-overlay').classList.remove('show');
+    }
+    function saveModal(){
+        if(editingPlayer!==null){
+            players[editingPlayer].name=document.getElementById('modal-name').value;
+            renderField(); renderPlayerList();
+            saveState();
+        }
+        document.getElementById('modal-overlay').classList.remove('show');
+    }
+
+    // ===== PLAYER NAMES LIST FOR SELECTS =====
+    function getPlayerOptions(includeAdversaire){
+        let opts = players.slice(0,11).map((p,i)=>{
+            const name = p.name || `#${p.num} ${p.pos}`;
+            return `<option value="${name}">${name}</option>`;
+        }).join('');
+        if(includeAdversaire) opts += `<option value="Adversaire">Adversaire</option>`;
+        return opts;
+    }
+
+    function getSubPlayerOptions(){
+        return players.slice(11).filter(p=>p.name)
+            .map(p=>`<option value="${p.name}">${p.name}</option>`).join('');
+    }
+
+    // ===== MODAL: BUT =====
+    function openGoalModal(team){
+        pendingGoalTeam = team;
+        document.getElementById('goal-scorer-select').innerHTML = getPlayerOptions(team==='nous'?false:false);
+        document.getElementById('modal-goal').classList.add('show');
+    }
+    function closeGoalModal(e){
+        if(!e||e.target===document.getElementById('modal-goal'))
+            document.getElementById('modal-goal').classList.remove('show');
+    }
+    function confirmGoal(){
+        const scorer = document.getElementById('goal-scorer-select').value;
+        if(pendingGoalTeam==='nous'){
+            scoreUs = Math.max(0, scoreUs+1);
+            document.getElementById('score-us').textContent = scoreUs;
+            logEvent(`⚽ But de ${scorer} !`);
+        } else {
+            scoreThem = Math.max(0, scoreThem+1);
+            document.getElementById('score-them').textContent = scoreThem;
+            logEvent(`⚠️ But encaissé (${scorer})`);
+        }
+        saveState();
+        document.getElementById('modal-goal').classList.remove('show');
+    }
+
+    // ===== MODAL: CHANGEMENT =====
+    function openSubModal(){
+        document.getElementById('sub-out-select').innerHTML = getPlayerOptions(false);
+        const subOpts = getSubPlayerOptions();
+        document.getElementById('sub-in-select').innerHTML = subOpts || '<option value="">— Aucune remplaçante définie —</option>';
+        document.getElementById('sub-in-input').value = '';
+        document.getElementById('modal-sub').classList.add('show');
+    }
+    function closeSubModal(e){
+        if(!e||e.target===document.getElementById('modal-sub'))
+            document.getElementById('modal-sub').classList.remove('show');
+    }
+    function confirmSub(){
+        const out = document.getElementById('sub-out-select').value;
+        const manual = document.getElementById('sub-in-input').value.trim();
+        const selected = document.getElementById('sub-in-select').value;
+        const inPlayer = manual || selected || '?';
+        logEvent(`🔄 Changement : ${out} ↓ → ${inPlayer} ↑`);
+        saveState();
+        document.getElementById('modal-sub').classList.remove('show');
+    }
+
+    // ===== MODAL: CARTON =====
+    function openCardModal(){
+        document.getElementById('card-player-select').innerHTML = getPlayerOptions(false);
+        document.getElementById('modal-card').classList.add('show');
+    }
+    function closeCardModal(e){
+        if(!e||e.target===document.getElementById('modal-card'))
+            document.getElementById('modal-card').classList.remove('show');
+    }
+    function confirmCard(){
+        const player = document.getElementById('card-player-select').value;
+        const type = document.getElementById('card-type-select').value;
+        logEvent(`${type} — ${player}`);
+        saveState();
+        document.getElementById('modal-card').classList.remove('show');
+    }
+
+    // ===== TABS =====
+    function switchTab(id){
+        document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+        document.getElementById('screen-'+id).classList.add('active');
+        event.target.classList.add('active');
+    }
+
+    // ===== MATCH =====
+    function addScore(team, delta=1){
+        if(delta > 0){
+            openGoalModal(team==='us'?'nous':'eux');
+        } else {
+            if(team==='us'){
+                scoreUs=Math.max(0,scoreUs+delta);
+                document.getElementById('score-us').textContent=scoreUs;
+            } else {
+                scoreThem=Math.max(0,scoreThem+delta);
+                document.getElementById('score-them').textContent=scoreThem;
+            }
+            saveState();
+        }
+    }
+
+    function updateTimerDisplay(){
+        const m=String(Math.floor(timerSeconds/60)).padStart(2,'0');
+        const s=String(timerSeconds%60).padStart(2,'0');
+        document.getElementById('timer-display').textContent=m+':'+s;
+    }
+
+    function toggleTimer(){
+        if(timerRunning){
+            clearInterval(timerInterval); timerRunning=false;
+            document.getElementById('timer-btn').textContent='▶ Reprendre';
+            document.getElementById('timer-btn').className='time-btn run';
+            if(timerSeconds>=2700&&currentHalf===1){
+                currentHalf=2;
+                document.getElementById('half-tag').textContent='2ème Mi-temps';
+                logEvent('⏱ Mi-temps — Retour aux vestiaires');
+                saveState();
+            }
+        } else {
+            timerRunning=true;
+            document.getElementById('timer-btn').textContent='⏸ Pause';
+            document.getElementById('timer-btn').className='time-btn stop';
+            timerInterval=setInterval(()=>{
+                timerSeconds++;
+                updateTimerDisplay();
+                if(timerSeconds % 60 === 0) saveState();
+            },1000);
+        }
+    }
+    function resetTimer(){
+        clearInterval(timerInterval); timerRunning=false;
+        timerSeconds=0;
+        updateTimerDisplay();
+        document.getElementById('timer-btn').textContent='▶ Démarrer';
+        document.getElementById('timer-btn').className='time-btn run';
+        saveState();
+    }
+
+    function newMatch(){
+        if(!confirm('Démarrer un nouveau match ?\nCela effacera le journal et le score.')) return;
+        clearInterval(timerInterval); timerRunning=false;
+        timerSeconds=0; currentHalf=1;
+        scoreUs=0; scoreThem=0;
+        events=[];
+        updateTimerDisplay();
+        document.getElementById('timer-btn').textContent='▶ Démarrer';
+        document.getElementById('timer-btn').className='time-btn run';
+        document.getElementById('half-tag').textContent='1ère Mi-temps';
+        document.getElementById('score-us').textContent='0';
+        document.getElementById('score-them').textContent='0';
+        document.getElementById('event-log').innerHTML='';
+        saveState();
+    }
+
+    function exportMatchJSON(){
+        const data = {
+            date: new Date().toLocaleDateString('fr-FR'),
+            equipe: teamName || 'Notre équipe',
+            adversaire: adversaireName || 'Adversaire',
+            score: { nous: scoreUs, adversaire: scoreThem },
+            formation: currentFormation,
+            titulaires: players.slice(0,11).map(p=>({num:p.num, nom:p.name||'', poste:p.pos||''})),
+            remplacantes: players.slice(11).map(p=>({num:p.num, nom:p.name||''})),
+            evenements: events
+        };
+        const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'match_' + new Date().toISOString().slice(0,10) + '.json';
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    function toggleHalf(){
+        currentHalf = currentHalf===1 ? 2 : 1;
+        document.getElementById('half-tag').textContent = currentHalf===1 ? '1ère Mi-temps' : '2ème Mi-temps';
+        saveState();
+    }
+
+    function getTimeStr(){
+        const half = currentHalf===1 ? ' 1MT' : ' 2MT';
+        return String(Math.floor(timerSeconds/60)).padStart(2,'0') + "'" + half;
+    }
+
+    function addAdverseGoal(){
+        scoreThem = Math.max(0, scoreThem+1);
+        document.getElementById('score-them').textContent = scoreThem;
+        logEvent('⚠️ But adverse');
+        saveState();
+    }
+
+    function logEvent(txt){
+        const timeStr = getTimeStr();
+        events.unshift({time: timeStr, text: txt});
+        renderEvent(timeStr, txt);
+        saveState();
+    }
+
+    function renderEvent(timeStr, txt){
+        const div=document.createElement('div');
+        div.style.cssText='background:var(--card);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:10px 14px;display:flex;gap:10px;align-items:center;';
+        div.innerHTML=`<span style="font-family:'Bebas Neue';color:var(--accent);font-size:16px;flex-shrink:0">${timeStr}</span><span style="font-size:13px">${txt}</span>`;
+        const log=document.getElementById('event-log');
+        log.insertBefore(div,log.firstChild);
+    }
+
+    // ===== TACTICS =====
+    function selectSituation(id,el){
+        selectedSituation=id;
+        document.querySelectorAll('.sit-card').forEach(c=>c.classList.remove('selected'));
+        el.classList.add('selected');
+        document.getElementById('ask-btn').disabled=false;
+    }
+
+    async function askTactics(){
+        const sit=SITUATIONS.find(s=>s.id===selectedSituation);
+        if(!sit) return;
+
+        const isGemini = apiChoice === 'gemini';
+        const apiKey = isGemini ? getGeminiKey() : getApiKey();
+        if(!apiKey){
+            const apiName = isGemini ? 'Gemini (AIzaSy...)' : 'Claude (sk-ant-...)';
+            document.getElementById('advice-text').textContent=`⚠️ Entre ta clé API ${apiName} dans l'onglet Tactiques.`;
+            document.getElementById('advice-box').classList.add('show');
+            return;
+        }
+
+        document.getElementById('advice-box').classList.remove('show');
+        document.getElementById('loading-dots').classList.add('show');
+        document.getElementById('ask-btn').disabled=true;
+
+        const score=`${scoreUs}-${scoreThem}`;
+        const time=document.getElementById('timer-display').textContent;
+        const half=currentHalf===1?'1ère mi-temps':'2ème mi-temps';
+        const playerNames=players.filter(p=>p.name).map(p=>`${p.pos}: ${p.name}`).join(', ');
+
+        const prompt=`Tu es un coach de football (soccer) expert. Donne des conseils tactiques PRATIQUES et PRÉCIS pour une équipe féminine amateur.
+
+Situation actuelle :
+- Score: ${score} (${sit.name})
+- Temps: ${time} — ${half}
+- Formation: ${currentFormation}
+- Joueuses: ${playerNames||'non renseignées'}
+
+Situation de jeu : ${sit.name} — ${sit.sub}
+
+Donne 3 à 5 conseils tactiques concrets, adaptés à cette situation exacte. Sois direct, pratique, et spécifique à la formation ${currentFormation}. Format :
+- Commence chaque conseil par un emoji pertinent
+- Explique brièvement POURQUOI ce conseil est utile dans cette situation
+- Donne des instructions claires que les joueuses peuvent appliquer immédiatement
+- Si pertinent, cite des positions spécifiques (ex: les latérales, la MO, les attaquantes)
+
+Langue: Français. Ton: encourageant mais concis.`;
+
+        try {
+            let text = '';
+            if(isGemini){
+                const res = await fetch(
+                    `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
+                    {
+                        method:'POST',
+                        headers:{'Content-Type':'application/json'},
+                        body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})
+                    }
+                );
+                const data = await res.json();
+                if(data.error){
+                    document.getElementById('advice-text').textContent='Erreur Gemini : ' + data.error.message;
+                    document.getElementById('advice-box').classList.add('show');
+                    document.getElementById('loading-dots').classList.remove('show');
+                    document.getElementById('ask-btn').disabled=false;
+                    return;
+                }
+                text = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Impossible d\'obtenir des conseils.';
+            } else {
+                const res=await fetch('https://api.anthropic.com/v1/messages',{
+                    method:'POST',
+                    headers:{
+                        'Content-Type':'application/json',
+                        'x-api-key': apiKey,
+                        'anthropic-version': '2023-06-01',
+                        'anthropic-dangerous-direct-browser-access': 'true'
+                    },
+                    body:JSON.stringify({
+                        model:'claude-sonnet-4-5',
+                        max_tokens:1000,
+                        messages:[{role:'user',content:prompt}]
+                    })
+                });
+                const data=await res.json();
+                if(data.error){
+                    document.getElementById('advice-text').textContent='Erreur Claude : ' + data.error.message;
+                    document.getElementById('advice-box').classList.add('show');
+                    document.getElementById('loading-dots').classList.remove('show');
+                    document.getElementById('ask-btn').disabled=false;
+                    return;
+                }
+                text = data.content?.[0]?.text || 'Impossible d\'obtenir des conseils.';
+            }
+            document.getElementById('advice-title').textContent=`${sit.icon} ${sit.name}`;
+            document.getElementById('advice-text').textContent=text;
+            document.getElementById('advice-box').classList.add('show');
+        } catch(e){
+            document.getElementById('advice-text').textContent='Erreur de connexion. Vérifie ta connexion internet.';
+            document.getElementById('advice-box').classList.add('show');
+        }
+
+        document.getElementById('loading-dots').classList.remove('show');
+        document.getElementById('ask-btn').disabled=false;
+    }
+
+    init();
+</script>
+</body>
+</html>
